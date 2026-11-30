@@ -119,7 +119,7 @@ Injected into the `agconn-env` K8s Secret at deploy time. Rotation = redeploy.
 
 One ingest key per deployed app, all in the WizeLens Cloud project `agconnect`
 (app.wizelens.com → project → Keys). Each Deployment maps its own key to
-`WIZELENS_HUB_TOKEN`; the rest of the setup is in
+`WIZELENS_TOKEN`; the rest of the setup is in
 [`deploy/k8s/base/configmap.yaml`](deploy/k8s/base/configmap.yaml). A missing key
 leaves that app running and untraced in the cloud.
 

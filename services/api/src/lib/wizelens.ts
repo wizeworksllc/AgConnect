@@ -1,4 +1,4 @@
-import { wizelensHono } from '@wizeworks/lens-node';
+import { wizeLensHono } from '@wizeworks/lens-node';
 import { startWizeLens } from '@agconn/db/wizelens';
 
 // WizeLens request tracing: each request's timeline with its Prisma queries and
@@ -12,4 +12,4 @@ import { startWizeLens } from '@agconn/db/wizelens';
 export const wizelens = startWizeLens('agconn-api');
 
 /** Hono middleware. Mount it first so its span wraps every other middleware. */
-export const wizelensMiddleware = wizelens ? wizelensHono(wizelens) : undefined;
+export const wizelensMiddleware = wizelens ? wizeLensHono(wizelens) : undefined;

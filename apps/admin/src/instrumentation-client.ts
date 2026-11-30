@@ -1,9 +1,6 @@
-import { installReactHook } from '@wizeworks/lens-react';
-import { serverTraces } from './components/WizeLens';
+import '@wizeworks/lens-react/install';
 
-// React reports every commit to a global hook that react-dom reads once, when
-// it loads, and this file runs before hydration. Installing it here times each
-// render per component, only when this page's server traces it.
-if (serverTraces()) {
-    installReactHook();
-}
+// WizeLens: React reports every commit to a global hook that react-dom reads
+// once, when it loads. This import installs that hook before hydration, so each
+// render is timed per component. The provider sends the data only when this
+// page's server traces it.
