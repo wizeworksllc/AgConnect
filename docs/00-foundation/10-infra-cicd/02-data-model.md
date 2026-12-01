@@ -138,7 +138,7 @@ Init Container was rejected because every web/admin/api pod would re-run migrati
 ## Observability
 
 - **GCP Cloud Logging** — stdout from every pod is collected automatically. Structured JSON logs from each service flow through this.
-- **WizeLens** — traces and errors from `apps/web`, `apps/admin`, `services/api` and the pg-boss workers, send-only to `WIZELENS_HUB` in production. Deploys set `WIZELENS_RELEASE = GITHUB_SHA` so regressions bisect to a commit.
+- **WizeLens** — traces and errors from `apps/web`, `apps/admin`, `services/api` and the pg-boss workers, send-only to `WIZELENS_ENDPOINT` in production. Deploys set `WIZELENS_RELEASE = GITHUB_SHA` so regressions bisect to a commit.
 - **Cloud Monitoring dashboards** — request rate, error rate, P50/P99 latency, HPA replica counts. Custom dashboards are TODO; default GKE cluster overview is sufficient day-1.
 - **Lighthouse CI** — runs on PRs that touch `apps/web/`, gates Perf ≥80 / A11y ≥95 / SEO ≥95 on top public pages.
 

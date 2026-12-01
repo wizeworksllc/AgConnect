@@ -1,5 +1,5 @@
 import { SpanKind } from '@opentelemetry/api';
-import { CATEGORY_ATTR, createWizeLens, prismaExtension, type WizeLens } from '@wizeworks/lens-node';
+import { createWizeLens, prismaExtension, type WizeLens } from '@wizeworks/lens-node';
 
 // WizeLens: request and job tracing for the api and the pg-boss workers, with
 // every Prisma query and outgoing fetch inside the request or job that made it.
@@ -7,7 +7,7 @@ import { CATEGORY_ATTR, createWizeLens, prismaExtension, type WizeLens } from '@
 // On in development (NODE_ENV unset or "development"); the api serves its
 // dashboard at /_wizelens. Off in tests. In production only with
 // WIZELENS_ENABLED=true (deploy/k8s/base/configmap.yaml), and then SEND-ONLY:
-// traces go to WIZELENS_HUB with this pod's WIZELENS_HUB_TOKEN, sampled by
+// traces go to WIZELENS_ENDPOINT with this pod's WIZELENS_TOKEN, sampled by
 // WIZELENS_SAMPLE_RATE. A failure to start is logged and never stops the
 // process: tracing is not worth an outage.
 
@@ -20,10 +20,10 @@ const enabled = development || process.env.WIZELENS_ENABLED === 'true';
 type PrismaHook = { __wizelensPrisma?: unknown };
 
 /** Starts WizeLens for this process, or returns null when it is off or fails to start. */
-export function startWizeLens(serviceName: string): WizeLens | null {
+export function startWizeLens(service: string): WizeLens | null {
     if (!enabled) return null;
     try {
-        const wizelens = createWizeLens({ serviceName, enabled: true });
+        const wizelens = createWizeLens({ service, enabled: true });
         (globalThis as PrismaHook).__wizelensPrisma = prismaExtension(wizelens, {
             system: 'postgresql',
         });
@@ -42,7 +42,8 @@ type BossClass = { prototype: object };
 const PATCHED = Symbol.for('agconn.wizelens.pg-boss');
 
 // pg-boss has no WizeLens adapter, so each batch a worker handles becomes one
-// consumer span. The Prisma queries and fetches the handler makes nest inside it.
+// consumer span (messaging.system files it under messaging). The Prisma queries
+// and fetches the handler makes nest inside it.
 function traced(wizelens: WizeLens, queue: string, handler: Handler): Handler {
     return (jobs) =>
         wizelens.tracer.startActiveSpan(
@@ -50,7 +51,6 @@ function traced(wizelens: WizeLens, queue: string, handler: Handler): Handler {
             {
                 kind: SpanKind.CONSUMER,
                 attributes: {
-                    [CATEGORY_ATTR]: 'messaging',
                     'messaging.system': 'pg-boss',
                     'messaging.operation.type': 'process',
                     'messaging.destination.name': queue,
@@ -87,8 +87,8 @@ export function traceJobs(wizelens: WizeLens | null, PgBoss: BossClass): void {
 }
 
 /** Starts WizeLens for a pg-boss worker and traces each job it handles. */
-export function traceWorker(serviceName: string, PgBoss: BossClass): WizeLens | null {
-    const wizelens = startWizeLens(serviceName);
+export function traceWorker(service: string, PgBoss: BossClass): WizeLens | null {
+    const wizelens = startWizeLens(service);
     traceJobs(wizelens, PgBoss);
     return wizelens;
 }

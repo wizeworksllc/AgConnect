@@ -38,7 +38,7 @@ spec:
               value: "3"
             # WizeLens ingest key for this app alone. Optional: a missing key
             # leaves the pod running, untraced in the cloud.
-            - name: WIZELENS_HUB_TOKEN
+            - name: WIZELENS_TOKEN
               valueFrom:
                 secretKeyRef: { name: agconn-env, key: WIZELENS_KEY_WEB, optional: true }
           resources:
